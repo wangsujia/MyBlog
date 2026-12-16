@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ink &amp; Systems · 写作与发布工作台</title>
+  <link rel="stylesheet" href="/static/css/medium.css" />
+  <link rel="stylesheet" href="/static/studio/studio.css" />
+</head>
+<body>
+  <div class="studio-app">
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <a class="studio-brand" href="/studio">
+          <span class="mark">IS</span>
+          <span>Ink &amp; Systems</span>
+          <span class="tag">Studio</span>
+        </a>
+        <span id="save-status" class="save-status">已就绪</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="segmented" role="group" aria-label="View mode">
+          <button type="button" data-mode="edit">纯编辑</button>
+          <button type="button" data-mode="split" class="active">左右分栏</button>
+          <button type="button" data-mode="preview">纯预览</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <a id="open-blog-link" class="btn" href="/index.html" target="_blank">预览博客 ↗</a>
+        <button type="button" id="save-btn" class="btn">保存 ⌘S</button>
+        <button type="button" id="open-publish-btn" class="btn btn-primary">推送发布</button>
+        <button type="button" id="shutdown-btn" class="btn" title="关闭本地写作后台服务">退出服务</button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <aside class="studio-sidebar">
+        <div class="sidebar-head">
+          <button type="button" id="new-post-btn" class="btn btn-primary new-post-btn">+ 新建文章</button>
+          <input id="post-search" class="sidebar-search" type="search" placeholder="搜索标题 / Slug / 标签..." />
+          <div class="sidebar-filters">
+            <button type="button" class="filter-chip active" data-filter="all">全部</button>
+            <button type="button" class="filter-chip" data-filter="published">已发布</button>
+            <button type="button" class="filter-chip" data-filter="draft">草稿</button>
+            <button type="button" class="filter-chip" data-filter="internal">内网</button>
+          </div>
+        </div>
+        <div id="post-list" class="post-list"></div>
+      </aside>
+
+      <main class="editor-workspace">
+        <section class="meta-panel">
+          <input id="f-title" class="title-input" type="text" placeholder="输入文章标题..." />
+          <input id="f-subtitle" class="subtitle-input" type="text" placeholder="输入副标题或摘要（显示在首页卡片与标题下方）..." />
+
+          <div class="meta-grid">
+            <label class="meta-field">Slug
+              <input id="f-slug" type="text" style="width:170px" />
+            </label>
+            <label class="meta-field">日期
+              <input id="f-date" type="date" />
+            </label>
+            <label class="meta-field">语言
+              <select id="f-lang">
+                <option value="zh">中文 (zh)</option>
+                <option value="en">English (en)</option>
+              </select>
+            </label>
+            <label class="meta-field">可见性
+              <select id="f-visibility">
+                <option value="public">公网+内网 (public)</option>
+                <option value="internal">仅内网 (internal)</option>
+              </select>
+            </label>
+            <label class="meta-field">状态
+              <select id="f-draft">
+                <option value="false">已发布</option>
+                <option value="true">草稿</option>
+              </select>
+            </label>
+            <label class="meta-field">标签
+              <input id="f-tags" type="text" placeholder="逗号分隔" style="width:155px" />
+            </label>
+            <label class="meta-field">双语 Key
+              <input id="f-tkey" type="text" placeholder="可选，用于中英互链" style="width:130px" />
+            </label>
+
+            <div class="meta-actions">
+              <input id="img-file-input" type="file" accept="image/*" hidden />
+              <button type="button" id="upload-img-btn" class="btn btn-sm" title="上传图片到本地 static/images/posts/">插入图片</button>
+              <button type="button" id="pair-lang-btn" class="btn btn-sm" title="基于本文一键生成另一语言的配对草稿">生成双语稿</button>
+              <a id="view-post-link" class="btn btn-sm" href="#" target="_blank">单页查看 ↗</a>
+              <button type="button" id="delete-btn" class="btn btn-sm btn-danger">删除</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="panes" class="panes mode-split">
+          <div class="markdown-pane">
+            <textarea id="f-body" class="markdown-editor" spellcheck="false" placeholder="使用 Markdown 撰写技术正文，支持直接粘贴截图 (⌘V) 自动保存到本地..."></textarea>
+          </div>
+          <div class="preview-pane">
+            <div class="preview-inner">
+              <h1 id="p-title" class="preview-title"></h1>
+              <p id="p-subtitle" class="preview-subtitle"></p>
+              <div id="p-body" class="article-body" data-lang="zh"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Post Modal -->
+  <div id="new-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>新建文章 / New Story</h2>
+      <p class="modal-desc">创建后会立即在 content/posts/ 生成 Markdown 文件并进入编辑视图。</p>
+      <div class="form-row">
+        <label for="n-title">标题</label>
+        <input id="n-title" type="text" placeholder="例如：分布式锁的工程实现与常见陷阱" />
+      </div>
+      <div class="form-row">
+        <label for="n-subtitle">副标题（可选）</label>
+        <input id="n-subtitle" type="text" placeholder="一句话概括文章核心内容" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="n-slug">URL Slug（推荐英文短横线）</label>
+          <input id="n-slug" type="text" placeholder="distributed-lock-notes" />
+        </div>
+        <div class="form-row">
+          <label for="n-tags">标签（逗号分隔）</label>
+          <input id="n-tags" type="text" value="Architecture, Engineering" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="n-lang">文章语言</label>
+          <select id="n-lang">
+            <option value="zh">中文 (zh)</option>
+            <option value="en">English (en)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="n-visibility">可见范围</label>
+          <select id="n-visibility">
+            <option value="public">公网 + 内网 (public)</option>
+            <option value="internal">仅内网 (internal)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>
+          <input id="n-draft" type="checkbox" checked style="width:auto;height:auto;margin-right:6px" />
+          先保存为草稿（确认写完后再切换为“已发布”）
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="new-modal">取消</button>
+        <button type="button" id="confirm-new-btn" class="btn btn-primary">立即创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publish & Push Modal -->
+  <div id="publish-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2>构建、安全审计与推送发布</h2>
+      <p class="modal-desc">推送前会自动构建 dist/public 与 dist/internal，并强制校验零内网文章泄露。</p>
+
+      <div id="git-status-box" class="status-box">正在加载 Git 与构建状态...</div>
+
+      <div id="remote-bind-box" class="form-row" style="display:none">
+        <label for="p-remote-url">尚未绑定 Git 远程仓库（可选：在此直接绑定 GitHub / GitLab 地址）</label>
+        <div style="display:flex;gap:8px">
+          <input id="p-remote-url" type="text" placeholder="https://github.com/yourname/myblog.git" />
+          <button type="button" id="bind-remote-btn" class="btn">绑定远端</button>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="p-target">推送目标</label>
+          <select id="p-target">
+            <option value="all">全部（公网 Git + 内网同步）</option>
+            <option value="public">仅公网（构建 + Git Push）</option>
+            <option value="internal">仅内网（构建 + 内网同步）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="p-msg">Commit 提交说明</label>
+          <input id="p-msg" type="text" placeholder="留空自动生成提交说明" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>
+          <input id="p-dry-run" type="checkbox" style="width:auto;height:auto;margin-right:6px" />
+          Dry Run 预演模式（仅执行构建与安全审计，不真正 commit / push）
+        </label>
+      </div>
+
+      <pre id="publish-log" class="log-output" style="display:none"></pre>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="publish-modal">关闭</button>
+        <button type="button" id="run-check-btn" class="btn">仅安全自检</button>
+        <button type="button" id="confirm-publish-btn" class="btn btn-primary">确认构建并推送</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/studio/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ink & Systems pre-push safety guard
+# Activated via: git config core.hooksPath .githooks
+set -e
+echo "[pre-push] Running Ink & Systems safety & isolation check..."
+python3 blog.py check

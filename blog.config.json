@@ -1,0 +1,51 @@
+{
+  "site": {
+    "name": "Ink & Systems",
+    "subtitle_zh": "记录系统架构、工程实践与独立思考",
+    "subtitle_en": "Notes on systems architecture, engineering craft, and quiet thinking.",
+    "description": "A bilingual Chinese & English technical blog with Medium-inspired editorial typography.",
+    "default_lang": "all",
+    "default_font": "serif",
+    "posts_per_page": 20
+  },
+  "author": {
+    "name": "Sujia Wang",
+    "handle": "@wangsujia",
+    "role_zh": "软件工程师 · 关注分布式系统、AI 工程与可读的文字",
+    "role_en": "Software Engineer · Writing about distributed systems, AI engineering, and craft.",
+    "avatar": "static/images/avatar.svg",
+    "location": "Shanghai / Remote",
+    "links": [
+      { "label": "GitHub", "url": "https://github.com/yourname" },
+      { "label": "Email", "url": "mailto:hello@example.com" },
+      { "label": "RSS", "url": "rss.xml" }
+    ]
+  },
+  "targets": {
+    "public": {
+      "base_url": "https://your-domain.com",
+      "output_dir": "dist/public",
+      "include_internal": false,
+      "site_badge": ""
+    },
+    "internal": {
+      "base_url": "http://blog.internal.local",
+      "output_dir": "dist/internal",
+      "include_internal": true,
+      "site_badge": "Internal"
+    }
+  },
+  "publish": {
+    "git_remote": "origin",
+    "git_branch": "main",
+    "auto_commit_prefix": "content",
+    "block_internal_in_public_repo": false,
+    "internal_push": {
+      "enabled": false,
+      "mode": "rsync",
+      "destination": "user@192.168.1.10:/var/www/myblog-internal/",
+      "local_copy_dir": "",
+      "custom_command": ""
+    }
+  }
+}
