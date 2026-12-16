@@ -16,14 +16,14 @@
     "avatar": "static/images/avatar.svg",
     "location": "Shanghai / Remote",
     "links": [
-      { "label": "GitHub", "url": "https://github.com/yourname" },
+      { "label": "GitHub", "url": "https://github.com/wangsujia" },
       { "label": "Email", "url": "mailto:hello@example.com" },
       { "label": "RSS", "url": "rss.xml" }
     ]
   },
   "targets": {
     "public": {
-      "base_url": "https://your-domain.com",
+      "base_url": "https://wangsujia.github.io/MyBlog",
       "output_dir": "dist/public",
       "include_internal": false,
       "site_badge": ""

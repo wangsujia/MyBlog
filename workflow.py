@@ -375,12 +375,15 @@ def run_checks(build_first: bool = True) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def _run_cmd(cmd: List[str], check: bool = False) -> Tuple[int, str]:
+    env = dict(**__import__("os").environ)
+    env.setdefault("GIT_TERMINAL_PROMPT", "0")
     proc = subprocess.run(
         cmd,
         cwd=str(ROOT_DIR),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
+        env=env,
     )
     if check and proc.returncode != 0:
         raise RuntimeError(f"Command failed ({' '.join(cmd)}):\n{proc.stdout}")
